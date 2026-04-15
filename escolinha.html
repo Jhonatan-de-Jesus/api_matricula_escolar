@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduGestão | Dashboard Acadêmico</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111827;
+      --primary: #2563eb;
+      --secondary: #38bdf8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f172a, #020617);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px;
+      background: rgba(17,24,39,0.9);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid var(--border);
+      padding: 25px;
+    }
+
+    .sidebar h2 {
+      color: var(--secondary);
+      margin-bottom: 30px;
+    }
+
+    .menu-item {
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: var(--muted);
+    }
+
+    .menu-item:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* MAIN */
+    .content {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .topbar h1 {
+      font-size: 1.8rem;
+      color: var(--secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .card h2 {
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+      color: var(--secondary);
+    }
+
+    .form-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    button {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-warning {
+      background: #facc15;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .actions button {
+      margin-right: 5px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(34,197,94,0.2);
+      color: var(--accent);
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>🎓 EduGestão</h2>
+  <div class="menu-item">Dashboard</div>
+  <div class="menu-item">Alunos</div>
+  <div class="menu-item">Relatórios</div>
+  <div class="menu-item">Configurações</div>
+</div>
+
+<div class="content">
+
+  <div class="topbar">
+    <h1>Gestão de Alunos</h1>
+  </div>
+
+  <div class="card">
+    <h2>➕ Novo Aluno</h2>
+    <div class="form-group">
+      <input type="text" id="nome" placeholder="Nome do aluno">
+      <input type="email" id="email" placeholder="Email do aluno">
+      <button class="btn-primary" onclick="handleCriar()">Cadastrar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Lista de Alunos</h2>
+    <button class="btn-primary" onclick="gerarAlunos()">Atualizar</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaAlunos"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'SEU_SUPABASE_URL';
+const SUPABASE_KEY = 'SUA_SUPABASE_KEY';
+const URL = `${SUPABASE_URL}/rest/v1/alunos`;
+
+const HEADERS = {
+  'apikey': SUPABASE_KEY,
+  'Authorization': `Bearer ${SUPABASE_KEY}`,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=representation'
+};
+
+async function gerarAlunos() {
+  const res = await fetch(`${URL}?select=*`, { headers: HEADERS });
+  const data = await res.json();
+
+  const tabela = document.getElementById('tabelaAlunos');
+  tabela.innerHTML = '';
+
+  data.forEach(aluno => {
+    tabela.innerHTML += `
+      <tr>
+        <td>${aluno.id}</td>
+        <td>${aluno.nome_aluno}</td>
+        <td>${aluno.email}</td>
+        <td><span class="badge">Ativo</span></td>
+        <td class="actions">
+          <button class="btn-warning" onclick="editarAluno(${aluno.id}, '${aluno.nome_aluno}', '${aluno.email}')">Editar</button>
+          <button class="btn-danger" onclick="deletarAluno(${aluno.id})">Excluir</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function handleCriar() {
+  const nome = document.getElementById('nome').value;
+  const email = document.getElementById('email').value;
+
+  await fetch(URL, {
+    method: 'POST',
+    headers: HEADERS,
+    body: JSON.stringify({ nome_aluno: nome, email })
+  });
+
+  gerarAlunos();
+}
+
+async function deletarAluno(id) {
+  await fetch(`${URL}?id=eq.${id}`, {
+    method: 'DELETE',
+    headers: HEADERS
+  });
+
+  gerarAlunos();
+}
+
+function editarAluno(id, nome, email) {
+  const novoNome = prompt('Novo nome:', nome);
+  const novoEmail = prompt('Novo email:', email);
+
+  fetch(`${URL}?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: HEADERS,
+    body: JSON.stringify({ nome_aluno: novoNome, email: novoEmail })
+  }).then(() => gerarAlunos());
+}
+
+// init
+gerarAlunos();
+</script>
+
+</body>
+</html>
